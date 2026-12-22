@@ -1,6 +1,6 @@
 # MuMoney
 
-MuMoney 是一个本地优先的 Android 记账应用。第一版围绕「多个独立账本」和「更顺手的记一笔」设计：打开应用就能看清当前账本，点一下数字键盘即可记账，所有账目只保存在手机本地。
+MuMoney 是一个本地优先的 Android 记账应用。第一版围绕「多个独立账本」和「更顺手的记一笔」设计：打开应用就能看清当前账本，点一下数字键盘即可记账，所有账目只保存在手机本地。界面基于 [Miuix](https://github.com/compose-miuix-ui/miuix) 0.9.4 重新设计：采用 HyperOS 净白／深邃中性底色搭配松石绿强调色，使用原生 `MiuixTheme`、`TopAppBar`／`SmallTopAppBar`、`TabRowWithContour`、分组 `Card`、嵌入底栏的居中「记一笔」快捷入口、`RadioButtonPreference`、`ArrowPreference`、`OverlayBottomSheet` 与 Miuix 图标集，同时保留全部账本、统计、模板与备份功能。
 
 ## 已经实现
 
@@ -17,36 +17,28 @@ MuMoney 是一个本地优先的 Android 记账应用。第一版围绕「多个
 
 ## 界面预览
 
-| 明细首页 · 按月 | 按日明细 · 指定日期 | 按日明细 · 回到今天 |
+| 明细首页 · 浅色 | 快速记一笔 | 中文日期选择 |
 | --- | --- | --- |
-| ![明细首页](docs/screenshots/home.png) | ![按日明细](docs/screenshots/feature-day-previous.png) | ![按日明细当天](docs/screenshots/feature-day-details.png) |
+| ![明细首页](docs/screenshots/miuix/home-light.png) | ![快速记一笔](docs/screenshots/miuix/entry-light.png) | ![日期选择](docs/screenshots/miuix/date-picker-light.png) |
 
-| 按周明细 · 本周 | 按周明细 · 前一周 | 按周明细 · 空周 |
+| 设置 · 浅色 | 设置 · 深色 | 明细首页 · 深色 |
 | --- | --- | --- |
-| ![本周明细](docs/screenshots/feature-week-details.png) | ![前一周明细](docs/screenshots/feature-week-previous.png) | ![空周](docs/screenshots/feature-week-empty.png) |
+| ![浅色设置](docs/screenshots/miuix/settings-light.png) | ![深色设置](docs/screenshots/miuix/settings-dark.png) | ![深色首页](docs/screenshots/miuix/home-dark.png) |
 
-| 设置 · 浅色 | 设置 · 深色 | 深色记账面板 |
+| 分类统计 · 浅色 | 分类统计 · 深色 | 记账模板 · 浅色 |
 | --- | --- | --- |
-| ![浅色设置](docs/screenshots/feature-settings-light.png) | ![深色设置](docs/screenshots/feature-settings-dark.png) | ![深色记账](docs/screenshots/feature-entry-dark.png) |
+| ![浅色统计](docs/screenshots/miuix/stats-light.png) | ![深色统计](docs/screenshots/miuix/stats-dark.png) | ![浅色模板](docs/screenshots/miuix/templates-light.png) |
 
-| 分类图标 · 名称首字 | 分类图标 · 自定义 Emoji | 深色统计 |
+| 记账模板 · 深色 | 新建模板 · 浅色 | 新建账本 · 深色 |
 | --- | --- | --- |
-| ![名称首字分类](docs/screenshots/feature-category-initial.png) | ![自定义 Emoji](docs/screenshots/feature-category-custom-mode.png) | ![深色统计](docs/screenshots/feature-stats-dark.png) |
+| ![深色模板](docs/screenshots/miuix/templates-dark.png) | ![模板表单](docs/screenshots/miuix/template-editor-light.png) | ![新建账本](docs/screenshots/miuix/ledger-editor-dark.png) |
 
-| 备份与恢复 | 导出密码（可选） | 导入摘要与覆盖确认 |
-| --- | --- | --- |
-| ![设置与模板入口](docs/screenshots/feature-templates-settings.png) | ![导出备份](docs/screenshots/feature-backup-export-dialog.png) | ![恢复确认](docs/screenshots/feature-backup-import-confirm.png) |
-
-| 明细页模板按钮 | 模板管理 | 新建每月周期模板 |
-| --- | --- | --- |
-| ![模板按钮](docs/screenshots/home.png) | ![模板管理](docs/screenshots/feature-templates-list.png) | ![周期模板](docs/screenshots/feature-templates-editor-recurring.png) |
-
-更多截图：[模板空状态](docs/screenshots/feature-templates-empty.png)、[模板表单](docs/screenshots/feature-templates-editor-empty.png)、[模板带入新账](docs/screenshots/feature-templates-quick-entry.png)、[模板日期选择](docs/screenshots/feature-templates-date-picker.png)、[加密备份解锁](docs/screenshots/feature-backup-import-password.png)、[恢复成功](docs/screenshots/feature-backup-restored.png)、[按日空状态](docs/screenshots/feature-day-empty.png)、[按日日历选择](docs/screenshots/feature-day-date-picker.png)、[按日新账目](docs/screenshots/feature-day-custom-entry.png)、[分类编辑面板](docs/screenshots/feature-category-dialog.png)、[深色首页](docs/screenshots/feature-home-dark.png)、[浅色分类统计](docs/screenshots/stats.png)、[账本管理](docs/screenshots/ledgers.png)、[切换账本](docs/screenshots/switch-ledger.png)、[日元记账](docs/screenshots/entry-jpy.png)、[收入键盘](docs/screenshots/entry-income.png)。
+以上预览均在 API 37 模拟器上使用重新设计的原生 Miuix 界面实际截取。
 
 ## 在 Android Studio 中运行
 
 1. 打开 Android Studio，选择 **Open**，打开本文件夹 `MuMoney-Bookkeeping-App`。
-2. 等待 Gradle Sync 完成。项目使用本机已安装的 Android SDK 37、Gradle 9.6.0 和 Android Gradle Plugin 9.5.3。
+2. 等待 Gradle Sync 完成。项目使用本机已安装的 Android SDK 37、Gradle 9.6.0、Android Gradle Plugin 9.5.3、Kotlin／Compose 编译器插件 2.4.20 与 Miuix 0.9.4。
 3. 选择 `Medium_Phone_API_37.0` 模拟器，或通过 USB 连接一台 Android 8.0（API 26）及以上的手机。
 4. 点击工具栏的 **Run ▶**，运行配置选择 `app`。
 
@@ -75,10 +67,10 @@ app/src/main/java/com/mumoney/app/
 │  └─ BackupCodec.kt      语义化备份、校验、密码派生与 AES-GCM 加密
 └─ ui/
    ├─ AppViewModel.kt     页面状态与所有写操作
-   ├─ MuMoneyApp.kt       底部导航、悬浮按钮与各面板协调
-   ├─ components/         账本切换、日期中文化、分类徽章等公共组件
+   ├─ MuMoneyApp.kt       底栏导航（含居中「记一笔」入口）与各面板协调
+   ├─ components/         Miuix 控件适配、中文日历弹窗、账本切换与分类徽章
    ├─ screens/            明细、统计、账本、设置、模板、记账界面
-   └─ theme/              颜色、字体与形状
+   └─ theme/              Miuix 浅色／深色调色板（松石绿强调色）、收支语义色与字号层级
 ```
 
 ## 数据与验证
@@ -90,6 +82,7 @@ app/src/main/java/com/mumoney/app/
 - 备份已在模拟器上端到端验证：导出未加密 JSON、导出加密二进制文件、核对全部账本／分类／账目与自定义图标、额外新增一笔并切换深色后恢复备份、确认新增账目被移除且外观恢复、错误密码被拒绝、无效文件被拒绝且现有数据不受影响。
 - 按周明细已在模拟器上验证：本周 12 月 21–27 日只包含本周四笔账目并得到正确周结余；前一周 12 月 14–20 日只包含两天各一笔支出；选任意日期 12 月 10 日会定位到 12 月 7–13 日并显示空周状态；回到本周、由周视图点日期进入按日、按周新建账目自动带入所选日期均正常。
 - 模板已在模拟器上端到端验证：旧数据库自动迁移且原有账目保留；每月订阅保存当天立即自动记入并把下次日期推进一个月；修改下次日期为过去的 10 月 31 日后自动补记 10 月 31 日和 11 月 30 日，下一次回到 12 月 31 日；仅手动收入模板不会自动生成账目，从模板页使用模板会带入收入、金额、工资分类与备注；导出的备份包含模板，恢复后模板和下次日期都回来；旧版无模板字段的备份可正常预览。
+- 界面已基于 Miuix 0.9.4 全面重设计并在 API 37 模拟器实测：采用松石绿强调色与中性分组卡片、折叠 `TopAppBar`、`TabRowWithContour`、居中「记一笔」底栏入口（消除悬浮按钮遮挡列表金额的问题）、流式换行的币种与分类选择、以及修复后的 Miuix 图标；浅色／深色模式、快速记账、中文日历弹窗、统计页、模板与账本面板均已实测通过。
 - 21 个金额、图标、备份加密与周期规则单元测试全部通过；Android Lint 为 0 个错误。
 
 ## 当前边界

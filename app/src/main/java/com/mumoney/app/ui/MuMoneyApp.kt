@@ -4,31 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.ReceiptLong
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.mumoney.app.ui.theme.AppTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,11 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -55,6 +38,9 @@ import com.mumoney.app.data.Entry
 import com.mumoney.app.data.Ledger
 import com.mumoney.app.data.TransactionTemplate
 import com.mumoney.app.ui.components.LedgerSwitcherSheet
+import com.mumoney.app.ui.components.ActionButtonStyle
+import com.mumoney.app.ui.components.ActionTextButton
+import com.mumoney.app.ui.components.AppDialog
 import com.mumoney.app.ui.screens.EntryScreen
 import com.mumoney.app.ui.screens.EntryPrefill
 import com.mumoney.app.ui.screens.HomeScreen
@@ -64,15 +50,29 @@ import com.mumoney.app.ui.screens.SettingsScreen
 import com.mumoney.app.ui.screens.StatsScreen
 import com.mumoney.app.ui.screens.TemplatesDialog
 import java.time.LocalDate
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.NavigationBar
+import top.yukonga.miuix.kmp.basic.NavigationBarItem
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.SnackbarHost
+import top.yukonga.miuix.kmp.basic.SnackbarHostState
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Add
+import top.yukonga.miuix.kmp.icon.extended.BankCards
+import top.yukonga.miuix.kmp.icon.extended.GridView
+import top.yukonga.miuix.kmp.icon.extended.Notes
+import top.yukonga.miuix.kmp.icon.extended.Settings
 
 private enum class MainTab(val label: String, val icon: ImageVector) {
-    DETAILS("明细", Icons.Rounded.ReceiptLong),
-    STATS("统计", Icons.Rounded.PieChart),
-    LEDGERS("账本", Icons.Rounded.AccountBalanceWallet),
-    SETTINGS("设置", Icons.Rounded.Settings),
+    DETAILS("明细", MiuixIcons.Notes),
+    STATS("统计", MiuixIcons.GridView),
+    LEDGERS("账本", MiuixIcons.BankCards),
+    SETTINGS("设置", MiuixIcons.Settings),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -136,41 +136,26 @@ fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        containerColor = AppTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(state = snackbarHostState) },
         bottomBar = {
             MainBottomBar(
                 selected = selectedTab,
                 onSelected = { selectedTabIndex = it.ordinal },
+                canAdd = activeLedger != null,
+                onQuickAdd = {
+                    editingEntry = null
+                    entryPrefill = null
+                    entryLedgerId = null
+                    entryDefaultDate = if (selectedTab == MainTab.DETAILS && state.detailMode != DetailMode.MONTH) {
+                        state.selectedDate
+                    } else {
+                        null
+                    }
+                    showEntry = true
+                },
             )
-        },
-        floatingActionButton = {
-            if (activeLedger != null && selectedTab != MainTab.SETTINGS) {
-                ExtendedFloatingActionButton(
-                    onClick = {
-                        editingEntry = null
-                        entryPrefill = null
-                        entryLedgerId = null
-                        entryDefaultDate = if (selectedTab == MainTab.DETAILS && state.detailMode != DetailMode.MONTH) {
-                            state.selectedDate
-                        } else {
-                            null
-                        }
-                        showEntry = true
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = null,
-                            modifier = Modifier.size(21.dp),
-                        )
-                    },
-                    text = { Text("记一笔") },
-                    shape = RoundedCornerShape(20.dp),
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
         },
     ) { innerPadding ->
         when (selectedTab) {
@@ -246,9 +231,8 @@ fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
                 modifier = Modifier.padding(innerPadding),
             )
         }
-    }
 
-    if (showLedgerSwitcher) {
+        if (showLedgerSwitcher) {
         LedgerSwitcherSheet(
             ledgers = state.ledgers,
             activeLedgerId = state.activeLedgerId,
@@ -282,30 +266,34 @@ fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
         )
     }
 
-    deletingLedger?.let { ledger ->
-        AlertDialog(
-            onDismissRequest = { deletingLedger = null },
-            title = { Text("删除「${ledger.name}」？") },
-            text = { Text("这本账里的所有账目和记账模板会一并删除，且无法恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val name = ledger.name
-                        deletingLedger = null
-                        viewModel.deleteLedger(ledger.id) { success ->
-                            if (success) viewModel.showMessage("已删除「$name」")
-                        }
-                    },
-                ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deletingLedger = null }) {
-                    Text("取消")
-                }
-            },
-        )
+        deletingLedger?.let { ledger ->
+            AppDialog(
+                onDismissRequest = { deletingLedger = null },
+                title = "删除「${ledger.name}」？",
+                message = "这本账里的所有账目和记账模板会一并删除，且无法恢复。",
+                confirmButton = {
+                    ActionTextButton(
+                        text = "删除",
+                        onClick = {
+                            val name = ledger.name
+                            deletingLedger = null
+                            viewModel.deleteLedger(ledger.id) { success ->
+                                if (success) viewModel.showMessage("已删除「$name」")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        style = ActionButtonStyle.Destructive,
+                    )
+                },
+                dismissButton = {
+                    ActionTextButton(
+                        text = "取消",
+                        onClick = { deletingLedger = null },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+            )
+        }
     }
 
     if (showTemplateManager) {
@@ -395,36 +383,58 @@ fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
 }
 
 @Composable
-private fun MainBottomBar(selected: MainTab, onSelected: (MainTab) -> Unit) {
+private fun MainBottomBar(
+    selected: MainTab,
+    onSelected: (MainTab) -> Unit,
+    canAdd: Boolean,
+    onQuickAdd: () -> Unit,
+) {
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
+        color = AppTheme.colorScheme.surfaceContainer,
+        showDivider = true,
     ) {
-        MainTab.entries.forEach { tab ->
+        listOf(MainTab.DETAILS, MainTab.STATS).forEach { tab ->
             val active = tab == selected
             NavigationBarItem(
                 selected = active,
                 onClick = { onSelected(tab) },
-                icon = {
+                icon = tab.icon,
+                label = tab.label,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Surface(
+                onClick = onQuickAdd,
+                enabled = canAdd,
+                shape = RoundedCornerShape(14.dp),
+                color = if (canAdd) AppTheme.colorScheme.primary else AppTheme.colorScheme.disabledPrimaryButton,
+                contentColor = if (canAdd) AppTheme.colorScheme.onPrimary else AppTheme.colorScheme.disabledOnPrimaryButton,
+                modifier = Modifier
+                    .width(50.dp)
+                    .height(36.dp)
+                    .semantics { contentDescription = "记一笔" },
+            ) {
+                Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = tab.icon,
-                        contentDescription = tab.label,
-                        modifier = Modifier.size(23.dp),
+                        imageVector = MiuixIcons.Add,
+                        contentDescription = "记一笔",
+                        modifier = Modifier.size(22.dp),
                     )
-                },
-                label = {
-                    Text(
-                        text = tab.label,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
+                }
+            }
+        }
+        listOf(MainTab.LEDGERS, MainTab.SETTINGS).forEach { tab ->
+            val active = tab == selected
+            NavigationBarItem(
+                selected = active,
+                onClick = { onSelected(tab) },
+                icon = tab.icon,
+                label = tab.label,
             )
         }
     }
@@ -435,28 +445,19 @@ private fun LoadingScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(AppTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .background(Color(0xFF145F53), RoundedCornerShape(24.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "M",
-                    color = Color(0xFFFFF8E9),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 34.sp,
-                )
-            }
+            Text(
+                text = "MuMoney",
+                style = AppTheme.typography.headlineSmall,
+                color = AppTheme.colorScheme.onSurface,
+            )
             Spacer(Modifier.height(18.dp))
             CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                strokeWidth = 2.5.dp,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(26.dp),
+                strokeWidth = 3.dp,
             )
         }
     }

@@ -1,15 +1,15 @@
 package com.mumoney.app.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,60 +18,48 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.basic.TabRowWithContour
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Add
+import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.extended.Edit
+import top.yukonga.miuix.kmp.icon.extended.Months
+import top.yukonga.miuix.kmp.icon.extended.Notes
+import top.yukonga.miuix.kmp.icon.extended.Play
+import com.mumoney.app.ui.theme.AppTheme
+import com.mumoney.app.ui.theme.onSurfaceVariant
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalProvidableLocaleList
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.intl.Locale as ComposeLocale
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.view.WindowCompat
 import com.mumoney.app.data.Category
 import com.mumoney.app.data.EntryType
 import com.mumoney.app.data.Ledger
@@ -80,16 +68,20 @@ import com.mumoney.app.data.MoneyInputRules
 import com.mumoney.app.data.RecurrenceFrequency
 import com.mumoney.app.data.TransactionTemplate
 import com.mumoney.app.ui.components.CategoryBadge
-import com.mumoney.app.ui.components.ChineseDatePickerFormatter
-import com.mumoney.app.ui.theme.ExpenseRed
+import com.mumoney.app.ui.components.ActionButtonStyle
+import com.mumoney.app.ui.components.ActionTextButton
+import com.mumoney.app.ui.components.AppDialog
+import com.mumoney.app.ui.components.AppTextField
+import com.mumoney.app.ui.components.MiuixDatePickerDialog
+import com.mumoney.app.ui.components.MiuixFilterChip
+import com.mumoney.app.ui.components.PrimaryButton
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import com.mumoney.app.ui.theme.IncomeGreen
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZoneOffset
-import java.util.Locale
+import top.yukonga.miuix.kmp.basic.Scaffold
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TemplatesDialog(
     templates: List<TransactionTemplate>,
@@ -119,20 +111,22 @@ fun TemplatesDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 30.dp),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                color = MaterialTheme.colorScheme.background,
-                shadowElevation = 12.dp,
-            ) {
+        val dialogView = LocalView.current
+        val lightSystemBars = AppTheme.colorScheme.background.luminance() >= 0.5f
+        SideEffect {
+            (dialogView.parent as? DialogWindowProvider)?.window?.let { window ->
+                WindowCompat.getInsetsController(window, dialogView).apply {
+                    isAppearanceLightStatusBars = lightSystemBars
+                    isAppearanceLightNavigationBars = lightSystemBars
+                }
+            }
+        }
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = AppTheme.colorScheme.surface,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        ) { innerPadding ->
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                 if (showEditor) {
                     TemplateEditor(
                         existing = editingTemplate,
@@ -165,33 +159,37 @@ fun TemplatesDialog(
                     )
                 }
             }
+
+            deletingTemplate?.let { template ->
+                AppDialog(
+                    onDismissRequest = { deletingTemplate = null },
+                    title = "删除模板「${template.name}」？",
+                    message = "只删除这个模板，已经自动记入的账目会继续保留。",
+                    confirmButton = {
+                        ActionTextButton(
+                            text = "删除",
+                            onClick = {
+                                val id = template.id
+                                deletingTemplate = null
+                                onDeleteTemplate(id) {}
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            style = ActionButtonStyle.Destructive,
+                        )
+                    },
+                    dismissButton = {
+                        ActionTextButton(
+                            text = "取消",
+                            onClick = { deletingTemplate = null },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
+                )
+            }
         }
     }
-
-    deletingTemplate?.let { template ->
-        AlertDialog(
-            onDismissRequest = { deletingTemplate = null },
-            title = { Text("删除模板「${template.name}」？") },
-            text = { Text("只删除这个模板，已经自动记入的账目会继续保留。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val id = template.id
-                        deletingTemplate = null
-                        onDeleteTemplate(id) {}
-                    },
-                ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deletingTemplate = null }) {
-                    Text("取消")
-                }
-            },
-        )
-    }
 }
+
 
 @Composable
 private fun TemplateListContent(
@@ -204,89 +202,79 @@ private fun TemplateListContent(
     onEdit: (TransactionTemplate) -> Unit,
     onDelete: (TransactionTemplate) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(58.dp)
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = "关闭", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(
-                text = "记账模板",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 4.dp),
-            )
-            FilledTonalButton(
-                onClick = onCreate,
-                shape = RoundedCornerShape(15.dp),
-                contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp),
-            ) {
-                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(5.dp))
-                Text("新建")
-            }
-        }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SmallTopAppBar(
+            title = "记账模板",
+            navigationIcon = {
+                IconButton(onClick = onDismiss) {
+                    Icon(MiuixIcons.Close, contentDescription = "关闭", tint = AppTheme.colorScheme.onSurface)
+                }
+            },
+            actions = {
+                IconButton(
+                    onClick = onCreate,
+                    modifier = Modifier.padding(end = 10.dp),
+                ) {
+                    Icon(MiuixIcons.Add, contentDescription = "新建模板", tint = AppTheme.colorScheme.onSurface)
+                }
+            },
+        )
 
         if (templates.isEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 32.dp),
+                    .padding(horizontal = 32.dp)
+                    .navigationBarsPadding(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Box(
                     modifier = Modifier
-                        .size(78.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.76f), CircleShape),
+                        .size(72.dp)
+                        .background(AppTheme.colorScheme.secondaryContainer, RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.EditNote,
+                        imageVector = MiuixIcons.Notes,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(38.dp),
+                        tint = AppTheme.colorScheme.primary,
+                        modifier = Modifier.size(34.dp),
                     )
                 }
                 Spacer(Modifier.height(18.dp))
                 Text(
                     text = "还没有记账模板",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = AppTheme.typography.titleLarge,
+                    color = AppTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.height(7.dp))
                 Text(
-                    text = "把每月工资、房租或订阅支出存成模板，可以一点快速记账，也可以按固定周期自动记入。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = "把工资、房租或订阅存成模板，可以快速记账，也可以按周期自动记入。",
+                    style = AppTheme.typography.bodyMedium,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
                 Spacer(Modifier.height(22.dp))
-                Button(onClick = onCreate, shape = RoundedCornerShape(17.dp)) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(19.dp))
+                PrimaryButton(onClick = onCreate) {
+                    Icon(MiuixIcons.Add, contentDescription = null, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.size(7.dp))
-                    Text("新建第一个模板")
+                    Text("新建模板")
                 }
                 Spacer(Modifier.height(80.dp))
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 34.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 34.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "hint") {
                     Text(
-                        text = "周期模板到期会自动生成账目；普通模板点一下即可带入金额、分类和备注。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = 2.dp),
+                        text = "周期模板到期会自动生成账目；点一下普通模板即可带入金额、分类和备注。",
+                        style = AppTheme.typography.bodyMedium,
+                        color = AppTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                     )
                 }
                 items(templates, key = { it.id }) { template ->
@@ -314,119 +302,119 @@ private fun TemplateCard(
     onDelete: () -> Unit,
 ) {
     val currency = ledger?.currency ?: com.mumoney.app.data.Currency.CNY
-    Surface(
+    val recurring = template.frequency != RecurrenceFrequency.NONE
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f)),
+        insideMargin = PaddingValues(16.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (category != null) {
-                    CategoryBadge(category = category, size = 43.dp, emojiSize = 19)
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(43.dp)
-                            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = template.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = listOfNotNull(ledger?.name, category?.name).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = MoneyFormat.format(template.amountCents, currency),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (template.type == EntryType.INCOME) IncomeGreen else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = if (template.type == EntryType.INCOME) "收入" else "支出",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (category != null) {
+                CategoryBadge(category = category, size = 42.dp, emojiSize = 19)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .background(AppTheme.colorScheme.secondaryContainer, RoundedCornerShape(13.dp)),
+                )
             }
-            if (template.note.isNotBlank()) {
-                Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = template.note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    text = template.name,
+                    style = AppTheme.typography.titleMedium,
+                    color = AppTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = listOfNotNull(ledger?.name, category?.name).joinToString(" · "),
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.height(11.dp))
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = if (template.frequency == RecurrenceFrequency.NONE) {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f)
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.68f)
-                },
-            ) {
+            Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = if (template.frequency == RecurrenceFrequency.NONE) {
-                        "仅手动使用"
-                    } else {
-                        "${template.frequency.label} · 下次 ${formatTemplateDate(template.nextDueAt)}"
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (template.frequency == RecurrenceFrequency.NONE) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    },
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    text = MoneyFormat.format(template.amountCents, currency),
+                    style = AppTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+                    color = if (template.type == EntryType.INCOME) IncomeGreen else AppTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = if (template.type == EntryType.INCOME) "收入" else "支出",
+                    style = AppTheme.typography.labelSmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.height(13.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+        }
+        if (template.note.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = template.note,
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart,
             ) {
-                FilledTonalButton(
-                    onClick = onUse,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp),
+                Surface(
+                    shape = RoundedCornerShape(9.dp),
+                    color = if (recurring) AppTheme.colorScheme.primaryContainer else AppTheme.colorScheme.secondaryContainer,
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(19.dp))
-                    Spacer(Modifier.size(5.dp))
-                    Text("用模板记一笔")
+                    Text(
+                        text = if (recurring) {
+                            "${template.frequency.label} · 下次 ${formatShortTemplateDate(template.nextDueAt)}"
+                        } else {
+                            "仅手动使用"
+                        },
+                        style = AppTheme.typography.labelSmall,
+                        color = if (recurring) AppTheme.colorScheme.onPrimaryContainer else AppTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                    )
                 }
-                Spacer(Modifier.width(8.dp))
-                IconButton(onClick = onEdit, modifier = Modifier.size(42.dp)) {
-                    Icon(Icons.Rounded.Edit, contentDescription = "编辑模板", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    onClick = onUse,
+                    shape = RoundedCornerShape(10.dp),
+                    color = AppTheme.colorScheme.primary,
+                    contentColor = AppTheme.colorScheme.onPrimary,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(MiuixIcons.Play, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("记一笔", style = AppTheme.typography.labelMedium, color = AppTheme.colorScheme.onPrimary)
+                    }
                 }
-                IconButton(onClick = onDelete, modifier = Modifier.size(42.dp)) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "删除模板", tint = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.width(4.dp))
+                IconButton(onClick = onEdit, modifier = Modifier.size(38.dp)) {
+                    Icon(MiuixIcons.Edit, contentDescription = "编辑模板", tint = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
+                }
+                IconButton(onClick = onDelete, modifier = Modifier.size(38.dp)) {
+                    Icon(MiuixIcons.Delete, contentDescription = "删除模板", tint = AppTheme.colorScheme.error, modifier = Modifier.size(19.dp))
                 }
             }
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TemplateEditor(
     existing: TransactionTemplate?,
@@ -480,45 +468,39 @@ private fun TemplateEditor(
     val canSave = name.isNotBlank() && ledger != null && amountCents != null && amountCents > 0L && categoryId > 0L && !saving
 
     Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(58.dp)
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack, enabled = !saving, modifier = Modifier.size(44.dp)) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "返回模板列表", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(
-                text = if (existing == null) "新建模板" else "编辑模板",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(start = 4.dp),
-            )
-        }
+        SmallTopAppBar(
+            title = if (existing == null) "新建模板" else "编辑模板",
+            navigationIcon = {
+                IconButton(onClick = onBack, enabled = !saving) {
+                    Icon(MiuixIcons.Back, contentDescription = "返回模板列表", tint = AppTheme.colorScheme.onSurface)
+                }
+            },
+        )
 
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 26.dp),
         ) {
             EditorLabel("模板名称")
-            OutlinedTextField(
+            AppTextField(
                 value = name,
                 onValueChange = { name = it.take(20) },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("例如：每月工资、房租、视频会员") },
+                placeholder = "例如：每月工资、房租、视频会员",
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
             )
 
             EditorLabel("所属账本")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(ledgers, key = { it.id }) { item ->
-                    FilterChip(
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ledgers.forEach { item ->
+                    MiuixFilterChip(
                         selected = item.id == ledgerId,
                         onClick = {
                             if (item.id != ledgerId) {
@@ -526,7 +508,7 @@ private fun TemplateEditor(
                                 ledgerId = item.id
                             }
                         },
-                        label = { Text("${item.name} · ${item.currency.code}") },
+                        label = { Text("${item.name} · ${item.currency.code}", style = AppTheme.typography.labelMedium) },
                     )
                 }
             }
@@ -541,97 +523,78 @@ private fun TemplateEditor(
             )
 
             EditorLabel("金额")
-            OutlinedTextField(
+            AppTextField(
                 value = amountRaw,
                 onValueChange = { input ->
                     val filtered = input.filter { it.isDigit() || (it == '.' && currency.decimals > 0) }
                     amountRaw = if (filtered.isEmpty()) "" else MoneyInputRules.append("", filtered, currency.decimals)
                 },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("0") },
-                prefix = { Text("${currency.symbol}  ") },
+                placeholder = "0",
+                leadingContent = { Text("${currency.symbol}  ", color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 12.dp)) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (currency.decimals == 0) KeyboardType.Number else KeyboardType.Decimal,
                 ),
             )
 
             EditorLabel("分类")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(visibleCategories, key = { it.id }) { category ->
-                    FilterChip(
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                visibleCategories.forEach { category ->
+                    MiuixFilterChip(
                         selected = category.id == categoryId,
                         onClick = { categoryId = category.id },
-                        label = { Text("${category.displayIcon} ${category.name}") },
+                        label = { Text("${category.displayIcon} ${category.name}", style = AppTheme.typography.labelMedium) },
                     )
                 }
             }
 
             EditorLabel("账目备注（可选）")
-            OutlinedTextField(
+            AppTextField(
                 value = note,
                 onValueChange = { note = it.take(80) },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("自动记账时会使用这段备注") },
+                placeholder = "自动记账时会使用这段备注",
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
             )
 
             EditorLabel("重复方式")
-            Row(
+            TabRowWithContour(
+                tabs = RecurrenceFrequency.entries.map {
+                    if (it == RecurrenceFrequency.NONE) "不重复" else it.label
+                },
+                selectedTabIndex = frequency.ordinal,
+                onTabSelected = { frequency = RecurrenceFrequency.entries[it] },
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                RecurrenceFrequency.entries.forEach { option ->
-                    FilterChip(
-                        selected = frequency == option,
-                        onClick = { frequency = option },
-                        label = { Text(option.label, maxLines = 1) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
+            )
 
             if (frequency != RecurrenceFrequency.NONE) {
                 Spacer(Modifier.height(12.dp))
-                Surface(
-                    onClick = { showDatePicker = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(17.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 15.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.CalendarToday,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(11.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = if (existing == null) "首次自动记账日期" else "下次自动记账日期",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    ArrowPreference(
+                        title = if (existing == null) "首次自动记账日期" else "下次自动记账日期",
+                        summary = formatTemplateFullDate(startDate),
+                        startAction = {
+                            Icon(
+                                imageVector = MiuixIcons.Months,
+                                contentDescription = null,
+                                tint = AppTheme.colorScheme.primary,
+                                modifier = Modifier.size(21.dp),
                             )
-                            Spacer(Modifier.height(2.dp))
+                        },
+                        endActions = {
                             Text(
-                                text = formatTemplateFullDate(startDate),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                text = "修改",
+                                style = AppTheme.typography.bodyMedium,
+                                color = AppTheme.colorScheme.primary,
                             )
-                        }
-                        Text(
-                            text = "修改",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
+                        },
+                        onClick = { showDatePicker = true },
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -641,29 +604,29 @@ private fun TemplateEditor(
                         RecurrenceFrequency.YEARLY -> "从这一天起每年自动记入一笔；如果错过，下次打开应用时会补记。"
                         RecurrenceFrequency.NONE -> ""
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "仅作为快捷模板，不会自动生成账目。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             Spacer(Modifier.height(24.dp))
-            Button(
+            PrimaryButton(
                 onClick = {
-                    if (!canSave) return@Button
+                    if (!canSave) return@PrimaryButton
                     saving = true
                     onSave(
                         existing?.id,
                         name.trim(),
-                        ledger!!.id,
+                        ledger.id,
                         type,
-                        amountCents!!,
+                        amountCents,
                         categoryId,
                         note.trim(),
                         frequency,
@@ -676,14 +639,9 @@ private fun TemplateEditor(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = RoundedCornerShape(17.dp),
             ) {
                 if (saving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(19.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
+                    Text("保存中…")
                 } else {
                     Text(if (existing == null) "保存模板" else "保存修改")
                 }
@@ -692,97 +650,50 @@ private fun TemplateEditor(
     }
 
     if (showDatePicker) {
-        CompositionLocalProvider(
-            LocalProvidableLocaleList provides LocaleList(ComposeLocale(Locale.SIMPLIFIED_CHINESE)),
-        ) {
-            val pickerState = rememberDatePickerState(
-                initialSelectedDateMillis = startDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            )
-            DatePickerDialog(
-                onDismissRequest = { showDatePicker = false },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            pickerState.selectedDateMillis?.let { millis ->
-                                startDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                            }
-                            showDatePicker = false
-                        },
-                    ) {
-                        Text("确定")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDatePicker = false }) {
-                        Text("取消")
-                    }
-                },
-                colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                DatePicker(
-                    state = pickerState,
-                    dateFormatter = ChineseDatePickerFormatter,
-                    title = {
-                        Text(
-                            text = "选择自动记账日期",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(start = 24.dp, top = 16.dp),
-                        )
-                    },
-                    colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                )
-            }
-        }
+        MiuixDatePickerDialog(
+            initialDate = startDate,
+            onDateSelected = { pickedDate ->
+                startDate = pickedDate
+                showDatePicker = false
+            },
+            onDismissRequest = { showDatePicker = false },
+        )
     }
 }
 
 @Composable
 private fun TemplateTypeSwitch(selected: EntryType, onSelected: (EntryType) -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.66f),
-    ) {
-        Row(modifier = Modifier.padding(4.dp)) {
-            EntryType.entries.forEach { item ->
-                val active = item == selected
-                val activeColor = if (item == EntryType.EXPENSE) ExpenseRed else IncomeGreen
-                Surface(
-                    onClick = { onSelected(item) },
-                    modifier = Modifier
-                        .width(94.dp)
-                        .height(36.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (active) activeColor else Color.Transparent,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = item.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
-    }
+    TabRowWithContour(
+        tabs = EntryType.entries.map { it.label },
+        selectedTabIndex = selected.ordinal,
+        onTabSelected = { onSelected(EntryType.entries[it]) },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
 private fun EditorLabel(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(top = 18.dp, bottom = 8.dp, start = 2.dp),
+        style = AppTheme.typography.bodyMedium,
+        color = AppTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 18.dp, bottom = 8.dp, start = 4.dp),
     )
 }
 
 private val templateDateFormatter = java.time.format.DateTimeFormatter.ofPattern("yyyy年M月d日")
+private val shortTemplateDateFormatter = java.time.format.DateTimeFormatter.ofPattern("M月d日")
 private val templateWeekNames = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
-private fun formatTemplateDate(epochMillis: Long?): String {
+private fun formatShortTemplateDate(epochMillis: Long?): String {
     if (epochMillis == null) return "未安排"
-    return Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate().format(templateDateFormatter)
+    val date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+    val thisYear = LocalDate.now().year
+    return if (date.year == thisYear) {
+        date.format(shortTemplateDateFormatter)
+    } else {
+        "${date.year}/${date.monthValue}/${date.dayOfMonth}"
+    }
 }
 
 private fun formatTemplateFullDate(date: LocalDate): String =

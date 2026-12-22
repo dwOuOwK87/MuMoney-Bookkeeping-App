@@ -1,46 +1,45 @@
 package com.mumoney.app.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.ReceiptLong
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TabRowWithContour
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Add
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
+import top.yukonga.miuix.kmp.icon.extended.Months
+import top.yukonga.miuix.kmp.icon.extended.Notes
+import top.yukonga.miuix.kmp.icon.extended.Copy
+import com.mumoney.app.ui.theme.AppTheme
+import com.mumoney.app.ui.theme.ExpenseRed
+import com.mumoney.app.ui.theme.onSurfaceVariant
+import com.mumoney.app.ui.theme.outlineVariant
+import top.yukonga.miuix.kmp.basic.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,18 +47,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalProvidableLocaleList
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale as ComposeLocale
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mumoney.app.data.Category
 import com.mumoney.app.data.Currency
 import com.mumoney.app.data.DetailMode
@@ -69,19 +59,17 @@ import com.mumoney.app.data.Ledger
 import com.mumoney.app.data.MoneyFormat
 import com.mumoney.app.ui.AppUiState
 import com.mumoney.app.ui.components.CategoryBadge
-import com.mumoney.app.ui.components.ChineseDatePickerFormatter
 import com.mumoney.app.ui.components.LedgerHeader
+import com.mumoney.app.ui.components.MiuixDatePickerDialog
 import com.mumoney.app.ui.components.MonthSelector
+import com.mumoney.app.ui.components.PrimaryButton
 import com.mumoney.app.ui.theme.IncomeGreen
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import java.time.ZoneId
-import java.time.ZoneOffset
-import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     state: AppUiState,
@@ -139,40 +127,45 @@ fun HomeScreen(
     }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 118.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 LedgerHeader(
                     ledger = ledger,
                     onClick = onLedgerClick,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                Spacer(Modifier.width(12.dp))
                 Surface(
                     onClick = onManageTemplates,
-                    shape = RoundedCornerShape(15.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
+                    shape = RoundedCornerShape(14.dp),
+                    color = AppTheme.colorScheme.surfaceContainer,
+                    contentColor = AppTheme.colorScheme.onSurface,
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.EditNote,
+                            imageVector = MiuixIcons.Copy,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
+                            tint = AppTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
                         )
-                        Spacer(Modifier.size(5.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text(
                             text = "模板",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = AppTheme.typography.labelLarge,
+                            color = AppTheme.colorScheme.onSurface,
                         )
                     }
                 }
@@ -180,21 +173,20 @@ fun HomeScreen(
         }
 
         item(key = "mode") {
-            DetailModeBar(
-                mode = mode,
-                resumeLabel = when {
-                    dayMode && state.selectedDate != today -> "回到今天"
-                    weekMode && weekStart != currentWeekStart -> "回到本周"
-                    else -> null
-                },
-                onModeSelected = onModeSelected,
-                onResume = {
-                    if (weekMode) onWeekDateSelected(today) else onDateSelected(today)
-                },
+            TabRowWithContour(
+                tabs = DetailMode.entries.map { it.label },
+                selectedTabIndex = mode.ordinal,
+                onTabSelected = { onModeSelected(DetailMode.entries[it]) },
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
         item(key = "period") {
+            val resumeLabel = when {
+                dayMode && state.selectedDate != today -> "今天"
+                weekMode && weekStart != currentWeekStart -> "本周"
+                else -> null
+            }
             when (mode) {
                 DetailMode.DAY -> DaySelector(
                     date = state.selectedDate,
@@ -202,6 +194,8 @@ fun HomeScreen(
                     onPrevious = onPreviousDay,
                     onNext = onNextDay,
                     onPickDate = { showDatePicker = true },
+                    resumeLabel = resumeLabel,
+                    onResume = { onDateSelected(today) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 DetailMode.WEEK -> WeekSelector(
@@ -211,6 +205,8 @@ fun HomeScreen(
                     onPrevious = onPreviousWeek,
                     onNext = onNextWeek,
                     onPickDate = { showDatePicker = true },
+                    resumeLabel = resumeLabel,
+                    onResume = { onWeekDateSelected(today) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 DetailMode.MONTH -> MonthSelector(
@@ -244,7 +240,7 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 6.dp, start = 2.dp, end = 2.dp),
+                        .padding(top = 4.dp, start = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -253,26 +249,26 @@ fun HomeScreen(
                             DetailMode.WEEK -> "当周明细"
                             DetailMode.MONTH -> "本月明细"
                         },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        style = AppTheme.typography.titleSmall,
+                        color = AppTheme.colorScheme.onSurface,
                     )
                     Spacer(Modifier.width(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(9.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+                        shape = RoundedCornerShape(8.dp),
+                        color = AppTheme.colorScheme.secondaryContainer,
                     ) {
                         Text(
                             text = "${visibleEntries.size} 笔",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = AppTheme.typography.labelSmall,
+                            color = AppTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                         )
                     }
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = if (dayMode) "点账目可编辑" else "点日期可看当天明细",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = if (dayMode) "点账目可编辑" else "点日期看当天",
+                        style = AppTheme.typography.bodySmall,
+                        color = AppTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -292,98 +288,14 @@ fun HomeScreen(
     }
 
     if (showDatePicker) {
-        val initialMillis = state.selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        CompositionLocalProvider(
-            LocalProvidableLocaleList provides LocaleList(ComposeLocale(Locale.SIMPLIFIED_CHINESE)),
-        ) {
-            val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-            DatePickerDialog(
-                onDismissRequest = { showDatePicker = false },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            pickerState.selectedDateMillis?.let { millis ->
-                                val pickedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                                if (weekMode) onWeekDateSelected(pickedDate) else onDateSelected(pickedDate)
-                            }
-                            showDatePicker = false
-                        },
-                    ) {
-                        Text("确定")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDatePicker = false }) {
-                        Text("取消")
-                    }
-                },
-                colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                DatePicker(
-                    state = pickerState,
-                    dateFormatter = ChineseDatePickerFormatter,
-                    title = {
-                        Text(
-                            text = if (weekMode) "查看哪一周的明细" else "查看哪一天的明细",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(start = 24.dp, top = 16.dp),
-                        )
-                    },
-                    colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DetailModeBar(
-    mode: DetailMode,
-    resumeLabel: String?,
-    onModeSelected: (DetailMode) -> Unit,
-    onResume: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
-        ) {
-            Row(modifier = Modifier.padding(3.dp)) {
-                DetailMode.entries.forEach { item ->
-                    val active = item == mode
-                    Surface(
-                        onClick = { onModeSelected(item) },
-                        modifier = Modifier
-                            .width(76.dp)
-                            .height(36.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (active) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = item.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        if (resumeLabel != null) {
-            TextButton(
-                onClick = onResume,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                Text(resumeLabel, style = MaterialTheme.typography.labelLarge)
-            }
-        }
+        MiuixDatePickerDialog(
+            initialDate = state.selectedDate,
+            onDateSelected = { pickedDate ->
+                if (weekMode) onWeekDateSelected(pickedDate) else onDateSelected(pickedDate)
+                showDatePicker = false
+            },
+            onDismissRequest = { showDatePicker = false },
+        )
     }
 }
 
@@ -394,6 +306,8 @@ private fun DaySelector(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onPickDate: () -> Unit,
+    resumeLabel: String?,
+    onResume: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dateText = if (date.year == today.year) {
@@ -403,54 +317,69 @@ private fun DaySelector(
     }
     val weekday = weekNames[date.dayOfWeek.value - 1]
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f),
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = AppTheme.colorScheme.surfaceContainer,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onPrevious, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = onPrevious, modifier = Modifier.size(38.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.ChevronLeft,
+                    MiuixIcons.ChevronBackward,
                     contentDescription = "前一天",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = AppTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Surface(
-                onClick = onPickDate,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(13.dp),
-                color = Color.Transparent,
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onPickDate)
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(40.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
+                Icon(
+                    MiuixIcons.Months,
+                    contentDescription = null,
+                    tint = AppTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "$dateText · $weekday",
+                    style = AppTheme.typography.titleSmall,
+                    color = AppTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (resumeLabel != null) {
+                Surface(
+                    onClick = onResume,
+                    shape = RoundedCornerShape(9.dp),
+                    color = AppTheme.colorScheme.primaryContainer,
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CalendarToday,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.size(7.dp))
                     Text(
-                        text = "$dateText · $weekday",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
+                        text = resumeLabel,
+                        style = AppTheme.typography.labelSmall,
+                        color = AppTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
             }
-            IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = onNext, modifier = Modifier.size(38.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
+                    MiuixIcons.ChevronForward,
                     contentDescription = "后一天",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = AppTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
@@ -465,60 +394,77 @@ private fun WeekSelector(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onPickDate: () -> Unit,
+    resumeLabel: String?,
+    onResume: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val currentWeekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val range = weekRangeText(weekStart, weekEnd)
     val label = if (weekStart == currentWeekStart) "本周 · $range" else range
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f),
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = AppTheme.colorScheme.surfaceContainer,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onPrevious, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = onPrevious, modifier = Modifier.size(38.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.ChevronLeft,
+                    MiuixIcons.ChevronBackward,
                     contentDescription = "前一周",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = AppTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Surface(
-                onClick = onPickDate,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(13.dp),
-                color = Color.Transparent,
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onPickDate)
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(40.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
+                Icon(
+                    MiuixIcons.Months,
+                    contentDescription = null,
+                    tint = AppTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = label,
+                    style = AppTheme.typography.titleSmall,
+                    color = AppTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (resumeLabel != null) {
+                Surface(
+                    onClick = onResume,
+                    shape = RoundedCornerShape(9.dp),
+                    color = AppTheme.colorScheme.primaryContainer,
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CalendarToday,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.size(7.dp))
                     Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
+                        text = resumeLabel,
+                        style = AppTheme.typography.labelSmall,
+                        color = AppTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
             }
-            IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = onNext, modifier = Modifier.size(38.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
+                    MiuixIcons.ChevronForward,
                     contentDescription = "后一周",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = AppTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
@@ -541,102 +487,99 @@ private fun SummaryCard(
     incomeCents: Long,
     expenseCents: Long,
 ) {
-    val accent = Color(ledger.accentArgb)
-    val start = lerp(accent, Color.Black, 0.30f)
-    val cream = Color(0xFFFFF8E9)
     val net = incomeCents - expenseCents
+    val totalVolume = incomeCents + expenseCents
 
-    Surface(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(30.dp),
-        color = Color.Transparent,
+        insideMargin = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
-                .background(Brush.linearGradient(listOf(start, accent))),
-        ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 40.dp, y = (-50).dp)
-                    .size(156.dp)
-                    .background(Color.White.copy(alpha = 0.07f), CircleShape),
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colorScheme.onSurfaceVariant,
             )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .offset(x = (-42).dp, y = 52.dp)
-                    .size(112.dp)
-                    .background(Color.White.copy(alpha = 0.045f), CircleShape),
-            )
-
-            Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = cream.copy(alpha = 0.76f),
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = Color.White.copy(alpha = 0.12f),
-                    ) {
-                        Text(
-                            text = ledger.currency.code,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cream.copy(alpha = 0.92f),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.weight(1f))
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = AppTheme.colorScheme.secondaryContainer,
+            ) {
                 Text(
-                    text = MoneyFormat.format(net, ledger.currency),
-                    style = TextStyle(
-                        color = cream,
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 34.sp,
-                        lineHeight = 42.sp,
-                        letterSpacing = (-0.4).sp,
-                        fontFeatureSettings = "tnum",
-                    ),
-                    maxLines = 1,
+                    text = ledger.currency.code,
+                    style = AppTheme.typography.labelSmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                 )
-                Spacer(Modifier.height(20.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(Color.White.copy(alpha = 0.15f)),
-                )
-                Spacer(Modifier.height(15.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SummaryFigure(
-                        label = "收入",
-                        amount = MoneyFormat.format(incomeCents, ledger.currency, showPositiveSign = true),
-                        dotColor = Color(0xFF9FE3CB),
-                        modifier = Modifier.weight(1f),
-                    )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = MoneyFormat.format(net, ledger.currency),
+            style = AppTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
+            color = if (net < 0L) ExpenseRed else AppTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (totalVolume > 0L) {
+            val incomeFraction = (incomeCents.toFloat() / totalVolume.toFloat()).coerceIn(0f, 1f)
+            val expenseFraction = 1f - incomeFraction
+            Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(CircleShape),
+                horizontalArrangement = Arrangement.spacedBy(if (incomeCents > 0L && expenseCents > 0L) 3.dp else 0.dp),
+            ) {
+                if (incomeCents > 0L) {
                     Box(
                         modifier = Modifier
-                            .width(1.dp)
-                            .height(38.dp)
-                            .background(Color.White.copy(alpha = 0.15f)),
+                            .weight(incomeFraction.coerceAtLeast(0.03f))
+                            .fillMaxHeight()
+                            .background(IncomeGreen, CircleShape),
                     )
-                    SummaryFigure(
-                        label = "支出",
-                        amount = MoneyFormat.format(-expenseCents, ledger.currency),
-                        dotColor = Color(0xFFFFB7A3),
+                }
+                if (expenseCents > 0L) {
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 18.dp),
+                            .weight(expenseFraction.coerceAtLeast(0.03f))
+                            .fillMaxHeight()
+                            .background(ExpenseRed, CircleShape),
                     )
                 }
             }
+        }
+        Spacer(Modifier.height(14.dp))
+        HorizontalDivider(color = AppTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+        Spacer(Modifier.height(14.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SummaryFigure(
+                label = "收入",
+                dotColor = IncomeGreen,
+                amount = MoneyFormat.format(incomeCents, ledger.currency, showPositiveSign = true),
+                amountColor = IncomeGreen,
+                modifier = Modifier.weight(1f),
+            )
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 14.dp)
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(AppTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+            )
+            SummaryFigure(
+                label = "支出",
+                dotColor = ExpenseRed,
+                amount = MoneyFormat.format(-expenseCents, ledger.currency),
+                amountColor = AppTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
@@ -644,26 +587,30 @@ private fun SummaryCard(
 @Composable
 private fun SummaryFigure(
     label: String,
+    dotColor: androidx.compose.ui.graphics.Color,
     amount: String,
-    dotColor: Color,
+    amountColor: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
 ) {
-    val cream = Color(0xFFFFF8E9)
     Column(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).background(dotColor, CircleShape))
-            Spacer(Modifier.size(6.dp))
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .background(dotColor, CircleShape),
+            )
+            Spacer(Modifier.width(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = cream.copy(alpha = 0.68f),
+                style = AppTheme.typography.labelMedium,
+                color = AppTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.height(4.dp))
         Text(
             text = amount,
-            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-            color = cream,
+            style = AppTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+            color = amountColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -672,26 +619,21 @@ private fun SummaryFigure(
 
 @Composable
 private fun EmptyPeriodState(mode: DetailMode, onAddClick: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f)),
-    ) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 30.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
                 modifier = Modifier
                     .size(66.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f), CircleShape),
+                    .background(AppTheme.colorScheme.secondaryContainer, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.EditNote,
+                    imageVector = MiuixIcons.Notes,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = AppTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp),
                 )
             }
@@ -702,8 +644,8 @@ private fun EmptyPeriodState(mode: DetailMode, onAddClick: () -> Unit) {
                     DetailMode.WEEK -> "这一周还没有账目"
                     DetailMode.MONTH -> "这个月还没有账目"
                 },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = AppTheme.typography.titleMedium,
+                color = AppTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(5.dp))
             Text(
@@ -712,12 +654,13 @@ private fun EmptyPeriodState(mode: DetailMode, onAddClick: () -> Unit) {
                     DetailMode.WEEK -> "点「记一笔」，日期会自动选在这一周。"
                     DetailMode.MONTH -> "点「记一笔」，几秒就能记好。"
                 },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             Spacer(Modifier.height(18.dp))
-            FilledTonalButton(onClick = onAddClick, shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
+            PrimaryButton(onClick = onAddClick) {
+                Icon(MiuixIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
                 Text("记一笔")
             }
@@ -737,12 +680,7 @@ private fun DayGroup(
     today: LocalDate,
 ) {
     val dayExpense = entries.filter { it.type == EntryType.EXPENSE }.sumOf { it.amountCents }
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f)),
-    ) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column {
             if (showDateHeader) {
                 Row(
@@ -755,28 +693,28 @@ private fun DayGroup(
                                 Modifier
                             },
                         )
-                        .padding(start = 18.dp, end = 14.dp, top = 15.dp, bottom = 9.dp),
+                        .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = dateTitle(date, today),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = AppTheme.typography.titleSmall,
+                        color = AppTheme.colorScheme.onSurface,
                     )
                     Spacer(Modifier.weight(1f))
                     if (dayExpense > 0L) {
                         Text(
                             text = "支出 ${MoneyFormat.format(dayExpense, currency)}",
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AppTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                            color = AppTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (onDateClick != null) {
                         Spacer(Modifier.width(2.dp))
                         Icon(
-                            imageVector = Icons.Rounded.ChevronRight,
+                            imageVector = MiuixIcons.ChevronForward,
                             contentDescription = "查看当天明细",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AppTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -784,7 +722,7 @@ private fun DayGroup(
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                    color = AppTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
                 )
             }
             entries.forEachIndexed { index, entry ->
@@ -798,7 +736,7 @@ private fun DayGroup(
                     HorizontalDivider(
                         modifier = Modifier.padding(start = 70.dp, end = 16.dp),
                         thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                        color = AppTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
                     )
                 }
             }
@@ -827,18 +765,18 @@ private fun EntryRow(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                    .background(AppTheme.colorScheme.surfaceVariant, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("·", style = MaterialTheme.typography.titleLarge)
+                Text("·", style = AppTheme.typography.titleLarge)
             }
         }
         Spacer(Modifier.size(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = category?.name ?: "未分类",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = AppTheme.typography.titleSmall,
+                color = AppTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -846,8 +784,8 @@ private fun EntryRow(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = entry.note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -861,11 +799,11 @@ private fun EntryRow(
                 currency = currency,
                 showPositiveSign = income,
             ),
-            style = MaterialTheme.typography.titleSmall.copy(
+            style = AppTheme.typography.titleSmall.copy(
                 fontWeight = FontWeight.SemiBold,
                 fontFeatureSettings = "tnum",
             ),
-            color = if (income) IncomeGreen else MaterialTheme.colorScheme.onSurface,
+            color = if (income) IncomeGreen else AppTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }

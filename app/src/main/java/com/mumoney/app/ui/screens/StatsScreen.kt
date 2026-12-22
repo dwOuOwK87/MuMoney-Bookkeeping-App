@@ -1,30 +1,38 @@
 package com.mumoney.app.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TabRowWithContour
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.GridView
+import com.mumoney.app.ui.theme.AppTheme
+import com.mumoney.app.ui.theme.onSurfaceVariant
+import com.mumoney.app.ui.theme.outlineVariant
+import top.yukonga.miuix.kmp.basic.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,17 +41,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mumoney.app.data.Category
 import com.mumoney.app.data.EntryType
 import com.mumoney.app.data.MoneyFormat
@@ -93,26 +98,34 @@ fun StatsScreen(
     }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 118.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 LedgerHeader(
                     ledger = ledger,
                     onClick = onLedgerClick,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                Spacer(Modifier.width(12.dp))
                 Text(
                     text = "收支统计",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTheme.typography.labelLarge,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+
+        item(key = "toggle") {
+            StatsTypeSwitch(selected = type, onSelected = { type = it })
         }
 
         item(key = "month") {
@@ -122,10 +135,6 @@ fun StatsScreen(
                 onNext = onNextMonth,
                 modifier = Modifier.fillMaxWidth(),
             )
-        }
-
-        item(key = "toggle") {
-            StatsTypeSwitch(selected = type, onSelected = { type = it })
         }
 
         if (totalCents <= 0L || breakdown.isEmpty()) {
@@ -141,11 +150,12 @@ fun StatsScreen(
                     fraction = amount.toFloat() / totalCents.toFloat(),
                 )
             }
-            val accent = if (type == EntryType.EXPENSE) ExpenseRed else IncomeGreen
+            val totalCount = items.sumOf { it.count }
             item(key = "chart") {
                 ChartCard(
                     monthLabel = "${state.month.monthValue}月${type.label}构成",
                     totalCents = totalCents,
+                    totalCount = totalCount,
                     type = type,
                     items = items,
                     currency = ledger.currency,
@@ -155,54 +165,36 @@ fun StatsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 6.dp, start = 2.dp, end = 2.dp),
+                        .padding(top = 4.dp, start = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "分类明细",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        style = AppTheme.typography.titleSmall,
+                        color = AppTheme.colorScheme.onBackground,
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = "${items.size} 个分类",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.typography.bodySmall,
+                        color = AppTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            itemsIndexed(items, key = { _, item -> item.category.id }) { _, item ->
-                BreakdownRow(item = item, currency = ledger.currency, accent = accent)
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatsTypeSwitch(selected: EntryType, onSelected: (EntryType) -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
-    ) {
-        Row(modifier = Modifier.padding(4.dp)) {
-            EntryType.entries.forEach { type ->
-                val active = type == selected
-                val activeColor = if (type == EntryType.EXPENSE) ExpenseRed else IncomeGreen
-                Surface(
-                    onClick = { onSelected(type) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (active) activeColor else Color.Transparent,
+            item(key = "breakdown_card") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    insideMargin = PaddingValues(0.dp),
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = type.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    items.forEachIndexed { index, item ->
+                        BreakdownRow(item = item, currency = ledger.currency)
+                        if (index != items.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = 70.dp, end = 16.dp),
+                                thickness = 1.dp,
+                                color = AppTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                            )
+                        }
                     }
                 }
             }
@@ -211,37 +203,58 @@ private fun StatsTypeSwitch(selected: EntryType, onSelected: (EntryType) -> Unit
 }
 
 @Composable
+private fun StatsTypeSwitch(selected: EntryType, onSelected: (EntryType) -> Unit) {
+    TabRowWithContour(
+        tabs = EntryType.entries.map { it.label },
+        selectedTabIndex = selected.ordinal,
+        onTabSelected = { onSelected(EntryType.entries[it]) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun ChartCard(
     monthLabel: String,
     totalCents: Long,
+    totalCount: Int,
     type: EntryType,
     items: List<BreakdownItem>,
     currency: com.mumoney.app.data.Currency,
 ) {
-    val trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+    val trackColor = AppTheme.colorScheme.secondaryContainer
     val accent = if (type == EntryType.EXPENSE) ExpenseRed else IncomeGreen
-    Surface(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(30.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f)),
+        insideMargin = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = monthLabel,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = monthLabel,
+                    style = AppTheme.typography.titleSmall,
+                    color = AppTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = "${items.size} 类 · $totalCount 笔",
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(18.dp))
             Box(
-                modifier = Modifier.size(208.dp),
+                modifier = Modifier.size(188.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val strokeWidth = 25.dp.toPx()
+                    val strokeWidth = 22.dp.toPx()
                     val inset = strokeWidth / 2f
                     val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
                     val topLeft = Offset(inset, inset)
@@ -257,7 +270,7 @@ private fun ChartCard(
                     var cursor = -90f
                     items.forEach { item ->
                         val rawSweep = item.fraction * 360f
-                        val gap = if (items.size > 1) 4f else 0f
+                        val gap = if (items.size > 1) 3.5f else 0f
                         val sweep = (rawSweep - gap).coerceAtLeast(0.8f)
                         drawArc(
                             color = Color(item.category.tintArgb),
@@ -277,21 +290,49 @@ private fun ChartCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "总${type.label}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTheme.typography.labelMedium,
+                        color = AppTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = MoneyFormat.format(totalCents, currency),
-                        style = TextStyle(
+                        style = AppTheme.typography.titleLarge.copy(
                             color = accent,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 21.sp,
-                            lineHeight = 27.sp,
+                            fontWeight = FontWeight.SemiBold,
                             fontFeatureSettings = "tnum",
                         ),
                         maxLines = 1,
                     )
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items.take(5).forEach { item ->
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = AppTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .background(Color(item.category.tintArgb), CircleShape),
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = "${item.category.name} ${String.format(Locale.US, "%.0f%%", item.fraction * 100f)}",
+                                style = AppTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = AppTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -302,100 +343,85 @@ private fun ChartCard(
 private fun BreakdownRow(
     item: BreakdownItem,
     currency: com.mumoney.app.data.Currency,
-    accent: Color,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.44f)),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CategoryBadge(category = item.category)
-            Spacer(Modifier.size(12.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = item.category.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = MoneyFormat.format(item.amountCents, currency),
-                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(6.dp)
-                            .clip(CircleShape)
-                            .background(Color(item.category.tintArgb).copy(alpha = 0.17f)),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(item.fraction.coerceIn(0f, 1f))
-                                .fillMaxHeight()
-                                .background(Color(item.category.tintArgb), CircleShape),
-                        )
-                    }
-                    Spacer(Modifier.size(10.dp))
-                    Text(
-                        text = String.format(Locale.US, "%.1f%% · %d笔", item.fraction * 100f, item.count),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+        CategoryBadge(category = item.category)
+        Spacer(Modifier.size(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = item.category.name,
+                    style = AppTheme.typography.titleSmall,
+                    color = AppTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = MoneyFormat.format(item.amountCents, currency),
+                    style = AppTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = AppTheme.colorScheme.onSurface,
+                )
             }
+            Spacer(Modifier.height(7.dp))
+            LinearProgressIndicator(
+                progress = item.fraction.coerceIn(0f, 1f),
+                height = 5.dp,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ProgressIndicatorDefaults.progressIndicatorColors(
+                    foregroundColor = Color(item.category.tintArgb),
+                    backgroundColor = AppTheme.colorScheme.secondaryContainer,
+                ),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = String.format(Locale.US, "%.1f%% · %d 笔", item.fraction * 100f, item.count),
+                style = AppTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = AppTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
 @Composable
 private fun EmptyStats(type: EntryType) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f)),
-    ) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 32.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.76f), CircleShape),
+                    .background(AppTheme.colorScheme.secondaryContainer, RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.PieChart,
+                    imageVector = MiuixIcons.GridView,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = AppTheme.colorScheme.primary,
                     modifier = Modifier.size(30.dp),
                 )
             }
             Spacer(Modifier.height(15.dp))
             Text(
                 text = "这个月还没有${type.label}记录",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = AppTheme.typography.titleMedium,
+                color = AppTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(5.dp))
             Text(
                 text = "记下账目后，这里会自动生成分类统计。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

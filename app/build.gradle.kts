@@ -50,8 +50,9 @@ dependencies {
     implementation("androidx.compose.ui:ui:1.12.1")
     implementation("androidx.compose.foundation:foundation:1.12.1")
     implementation("androidx.compose.ui:ui-tooling-preview:1.12.1")
-    implementation("androidx.compose.material3:material3:1.5.0")
-    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+    implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.4")
+    implementation("top.yukonga.miuix.kmp:miuix-icons:0.9.4")
+    implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.4")
 
     debugImplementation("androidx.compose.ui:ui-tooling:1.12.1")
 

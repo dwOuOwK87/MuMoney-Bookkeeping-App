@@ -324,12 +324,17 @@ fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
         )
     }
 
-    val entryLedger = entryLedgerId?.let(state::ledger) ?: activeLedger
+    val editing = editingEntry
+    val entryLedger = if (editing != null) {
+        state.ledger(editing.ledgerId)
+    } else {
+        entryLedgerId?.let(state::ledger) ?: activeLedger
+    }
     if (showEntry && entryLedger != null) {
-        val editing = editingEntry
         EntryScreen(
             initial = editing,
             ledger = entryLedger,
+            ledgers = state.ledgers,
             categories = state.categories,
             onDismiss = {
                 showEntry = false
@@ -338,10 +343,10 @@ fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
                 entryPrefill = null
                 entryLedgerId = null
             },
-            onSave = { type, amountCents, categoryId, note, occurredAt, callback ->
+            onSave = { ledgerId, type, amountCents, categoryId, note, occurredAt, callback ->
                 viewModel.saveEntry(
                     id = editing?.id,
-                    ledgerId = entryLedger.id,
+                    ledgerId = ledgerId,
                     type = type,
                     amountCents = amountCents,
                     categoryId = categoryId,
@@ -356,6 +361,9 @@ fun MuMoneyApp(viewModel: AppViewModel = viewModel()) {
                         entryLedgerId = null
                         if (selectedTab == MainTab.LEDGERS) {
                             selectedTabIndex = MainTab.DETAILS.ordinal
+                        }
+                        if (editing != null && ledgerId != editing.ledgerId) {
+                            viewModel.showMessage("账目已移动")
                         }
                     }
                     callback(success)

@@ -258,7 +258,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     if (id == null) {
                         repository.addEntry(ledgerId, type, amountCents, categoryId, note, occurredAt)
                     } else {
-                        require(repository.updateEntry(id, type, amountCents, categoryId, note, occurredAt))
+                        require(repository.updateEntry(id, ledgerId, type, amountCents, categoryId, note, occurredAt))
                     }
                 }
             }.isSuccess

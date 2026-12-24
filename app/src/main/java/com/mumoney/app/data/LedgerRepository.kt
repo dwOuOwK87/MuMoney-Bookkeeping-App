@@ -217,6 +217,7 @@ class LedgerRepository(context: Context) {
 
     fun updateEntry(
         id: Long,
+        ledgerId: Long,
         type: EntryType,
         amountCents: Long,
         categoryId: Long,
@@ -224,13 +225,25 @@ class LedgerRepository(context: Context) {
         occurredAt: Long,
     ): Boolean {
         val values = ContentValues().apply {
+            put("ledger_id", ledgerId)
             put("type", type.name)
             put("amount_cents", amountCents)
             put("category_id", categoryId)
             put("note", note)
             put("occurred_at", occurredAt)
         }
-        return helper.writableDatabase.update("entries", values, "id = ?", arrayOf(id.toString())) > 0
+        return helper.writableDatabase.update(
+            "entries",
+            values,
+            """
+            id = ? AND EXISTS (
+                SELECT 1 FROM ledgers AS target
+                JOIN ledgers AS source ON source.currency_code = target.currency_code
+                WHERE target.id = ? AND source.id = entries.ledger_id
+            )
+            """.trimIndent(),
+            arrayOf(id.toString(), ledgerId.toString()),
+        ) > 0
     }
 
     fun deleteEntry(id: Long): Boolean =

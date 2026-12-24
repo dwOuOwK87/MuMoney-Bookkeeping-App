@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +30,7 @@ import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.icon.extended.Clear
 import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.icon.extended.Delete
@@ -63,7 +65,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -97,6 +101,9 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.preference.RadioButtonLocation
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 
 data class EntryPrefill(
     val type: EntryType,
@@ -109,19 +116,25 @@ data class EntryPrefill(
 fun EntryScreen(
     initial: Entry?,
     ledger: Ledger,
+    ledgers: List<Ledger>,
     categories: List<Category>,
     defaultDate: LocalDate? = null,
     prefill: EntryPrefill? = null,
     onDismiss: () -> Unit,
-    onSave: (EntryType, Long, Long, String, Long, (Boolean) -> Unit) -> Unit,
+    onSave: (Long, EntryType, Long, Long, String, Long, (Boolean) -> Unit) -> Unit,
     onDelete: (Long, (Boolean) -> Unit) -> Unit,
     onAddCategory: (String, EntryType, String, Int, (Category?) -> Unit) -> Unit,
 ) {
     val decimals = ledger.currency.decimals
+    val initialAmountRaw = initial?.let { MoneyInputRules.fromCents(it.amountCents, decimals) }
+    val ledgerOptions = if (initial == null) emptyList() else ledgers.filter { it.currency == ledger.currency }
+    var destinationLedger by remember(ledger.id) { mutableStateOf<Ledger?>(null) }
+    val selectedLedger = destinationLedger ?: ledger
+    val canChooseLedger = ledgerOptions.size > 1 || destinationLedger != null
     var type by remember { mutableStateOf(initial?.type ?: prefill?.type ?: EntryType.EXPENSE) }
     var amountRaw by remember {
         mutableStateOf(
-            initial?.let { MoneyInputRules.fromCents(it.amountCents, decimals) }
+            initialAmountRaw
                 ?: prefill?.let { MoneyInputRules.fromCents(it.amountCents, decimals) }
                 ?: "",
         )
@@ -149,10 +162,12 @@ fun EntryScreen(
         )
     }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showLedgerPicker by remember { mutableStateOf(false) }
     var showNoteDialog by remember { mutableStateOf(false) }
     var showCategoryDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
 
     LaunchedEffect(categories, type) {
@@ -168,8 +183,12 @@ fun EntryScreen(
     val visibleCategories = remember(categories, type) { categories.filter { it.type == type } }
     val selectedCategoryId = if (type == EntryType.EXPENSE) expenseCategoryId else incomeCategoryId
     val selectedCategory = categories.firstOrNull { it.id == selectedCategoryId }
-    val amountCents = MoneyInputRules.toCents(amountRaw, decimals)
-    val canSave = amountCents != null && amountCents > 0L && selectedCategoryId > 0L && !saving
+    val amountCents = if (initial != null && amountRaw == initialAmountRaw) {
+        initial.amountCents
+    } else {
+        MoneyInputRules.toCents(amountRaw, decimals)
+    }
+    val canSave = amountCents != null && amountCents > 0L && selectedCategoryId > 0L && !saving && !deleting
     val haptics = LocalHapticFeedback.current
     val lightSystemBars = AppTheme.colorScheme.background.luminance() >= 0.5f
 
@@ -255,19 +274,11 @@ fun EntryScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .background(Color(ledger.accentArgb), CircleShape),
-                        )
-                        Spacer(Modifier.width(7.dp))
-                        Text(
-                            text = "${ledger.name} · ${ledger.currency.code}",
-                            style = AppTheme.typography.labelMedium,
-                            color = AppTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                        EntryLedgerLabel(
+                            ledger = selectedLedger,
                             modifier = Modifier.weight(1f),
+                            onClick = if (canChooseLedger) ({ showLedgerPicker = true }) else null,
+                            enabled = !saving && !deleting,
                         )
                         if (selectedCategory != null) {
                             Surface(
@@ -400,6 +411,17 @@ fun EntryScreen(
                     Spacer(Modifier.height(10.dp))
                 }
 
+                if (saveFailed) {
+                    Text(
+                        text = "保存失败，请再试一次",
+                        color = AppTheme.colorScheme.error,
+                        style = AppTheme.typography.bodySmall,
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+
                 MoneyKeypad(
                     decimals = decimals,
                     canSave = canSave,
@@ -411,16 +433,32 @@ fun EntryScreen(
                     },
                     onSave = {
                         val cents = amountCents
-                        if (cents != null && cents > 0L && selectedCategoryId > 0L && !saving) {
+                        if (cents != null && cents > 0L && selectedCategoryId > 0L && !saving && !deleting) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             saving = true
-                            onSave(type, cents, selectedCategoryId, note.trim(), occurredAt) { success ->
+                            saveFailed = false
+                            val savedNote = if (note == initial?.note) note else note.trim()
+                            onSave(selectedLedger.id, type, cents, selectedCategoryId, savedNote, occurredAt) { success ->
                                 saving = false
+                                saveFailed = !success
                             }
                         }
                     },
                 )
             }
+
+        if (showLedgerPicker && canChooseLedger) {
+            EntryLedgerPicker(
+                ledgers = ledgerOptions,
+                selectedLedgerId = selectedLedger.id,
+                onSelect = { chosen ->
+                    destinationLedger = chosen.takeUnless { it.id == ledger.id }
+                    saveFailed = false
+                    showLedgerPicker = false
+                },
+                onDismiss = { showLedgerPicker = false },
+            )
+        }
 
         if (showDatePicker) {
             val currentDate = Instant.ofEpochMilli(occurredAt).atZone(ZoneId.systemDefault()).toLocalDate()
@@ -492,6 +530,77 @@ fun EntryScreen(
             },
         )
     }
+        }
+    }
+}
+
+@Composable
+private fun EntryLedgerLabel(
+    ledger: Ledger,
+    modifier: Modifier,
+    onClick: (() -> Unit)?,
+    enabled: Boolean,
+) {
+    val clickableModifier = if (onClick != null) {
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = "选择所属账本", onClick = onClick)
+    } else {
+        Modifier
+    }
+    Row(
+        modifier = modifier.then(clickableModifier).padding(end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).background(Color(ledger.accentArgb), CircleShape))
+        Spacer(Modifier.width(7.dp))
+        Text(
+            text = "${ledger.name} · ${ledger.currency.code}",
+            style = AppTheme.typography.labelMedium,
+            color = AppTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (onClick != null) {
+            Icon(
+                imageVector = MiuixIcons.ChevronForward,
+                contentDescription = null,
+                tint = AppTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp).size(16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EntryLedgerPicker(
+    ledgers: List<Ledger>,
+    selectedLedgerId: Long,
+    onSelect: (Ledger) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    OverlayDialog(
+        show = true,
+        title = "选择所属账本",
+        summary = "保存后移至所选账本，仅可选择同币种账本。",
+        onDismissRequest = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()),
+        ) {
+            ledgers.forEach { ledger ->
+                RadioButtonPreference(
+                    title = ledger.name,
+                    selected = ledger.id == selectedLedgerId,
+                    onClick = { onSelect(ledger) },
+                    radioButtonLocation = RadioButtonLocation.End,
+                    startAction = {
+                        Box(Modifier.size(10.dp).background(Color(ledger.accentArgb), CircleShape))
+                    },
+                )
+            }
         }
     }
 }
